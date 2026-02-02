@@ -58,54 +58,61 @@ GROUP BY flight_id
 ORDER BY 3 DESC
 LIMIT 10;
 
-SELECT -- task 6
-    passenger_id,
-    booking_id,
-    ROW_NUMBER() OVER (
-        PARTITION BY passenger_id
-        ORDER BY booking_id
-    ) AS booking_no
-FROM bookings;
+SELECT -- 6 task
+    p.first_name || ' ' || p.last_name full_name,
+    b.booking_id,
+    ROW_NUMBER() OVER(
+        partition by passenger_id 
+        ORDER BY b.booking_id
+        ) as booking_no
+FROM passengers p 
+    INNER JOIN booking b USING(passenger_id);
 
-SELECT -- task 7
-    flight_id,
-    booking_id,
-    ticket_price,
-    RANK() OVER (
-        PARTITION BY flight_id
-        ORDER BY ticket_price DESC
-    ) AS price_rank
-FROM bookings;
+SELECT -- 7 task
+    f.flight_id,
+    b.booking_id,
+    b.price,
+    RANK() OVER(
+        PARTITION BY f.flight_id 
+        ORDER BY b.price
+        )
+FROM flights f 
+    INNER JOIN booking_flight bf USING(flight_id)
+    INNER JOIN booking b USING(booking_id)
 
-SELECT -- task 8
-    airport,
-    gate,
-    flight_id,
-    scheduled_departure,
-    LEAD(scheduled_departure) OVER (
-        PARTITION BY airport, gate
-        ORDER BY scheduled_departure
-    ) AS next_departure
-FROM flights;
+SELECT -- 8 task
+    a.airport_id,
+    f.departing_gate,
+    f.scheduled_departure,
+    LEAD(f.scheduled_departure,1) OVER(
+        PARTITION BY a.airport_id, f.departing_gate
+        ORDER BY f.scheduled_departure
+        ) as next_departure
+FROM airport a 
+    INNER JOIN flights f ON f.departure_airport_id=a.airport_id;
 
-SELECT -- task 9
-    airline,
+SELECT --9 task
+    airline_id,
     flight_id,
     scheduled_departure,
     LAG(scheduled_departure) OVER (
-        PARTITION BY airline
+        PARTITION BY airline_id
         ORDER BY scheduled_departure
     ) AS previous_departure
 FROM flights;
 
-SELECT -- task 10
-    airline,
-    COUNT(*) AS flight_count,
-    RANK() OVER (
-        ORDER BY COUNT(*) DESC
-    ) AS airline_rank
-FROM flights
-GROUP BY airline;
+SELECT -- 10 task
+    airline_id, 
+    flight_count,
+    DENSE_RANK() OVER(
+        ORDER BY flight_count
+        )
+FROM (
+    SELECT airline_id,
+    COUNT(flight_id) flight_count
+    FROM flights
+    GROUP BY airline_id
+    );
 
 
 
@@ -129,4 +136,5 @@ GROUP BY airline;
 
 
 	
+
 	
